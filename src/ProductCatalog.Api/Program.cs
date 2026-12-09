@@ -11,6 +11,14 @@ options.UseSqlServer(connectionString));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 var app = builder.Build();
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Database.EnsureCreated();
+    }
+}
 // Swagger activé pour tester l'API localement et dans le conteneur
 app.UseSwagger();
 app.UseSwaggerUI();
@@ -43,6 +51,7 @@ var product = await db.Products.AsNoTracking().
 
 FirstOrDefaultAsync(p => p.Id == id);
 
+
 if (product is null)
 {
 return Results.NotFound(new
@@ -54,3 +63,4 @@ return Results.Ok(product);
 })
 .WithName("GetProductById");
 app.Run();
+public partial class Program { }
